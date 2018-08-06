@@ -58,7 +58,7 @@ func ShowDashboard(ctx *fasthttp.RequestCtx) {
 
 在 ```func() models.Page {}``` 这个匿名回调函数中去实现自己自定义数据和页面内容，最终返回一个页面类型即可。
 
-接着需要启动菜单，登入系统，访问：[](http://localhost:4003/menu)，添加一个菜单就可以了。
+接着需要启动菜单，登入系统，访问：http://localhost:4003/menu，添加一个菜单就可以了。
 
 如图：
 
