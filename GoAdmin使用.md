@@ -4,4 +4,4 @@
 
 ## 使用
 
-[https://github.com/chenhg5/go-admin/tree/master/examples](例子)
+[多个例子](https://github.com/chenhg5/go-admin/tree/master/examples)
