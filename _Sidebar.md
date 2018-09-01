@@ -13,7 +13,7 @@
   * [基本使用](form-usage.md)
   * [表单组件](form-components.md)
 
-* 自定义页面
+* 自定义插件
   
   * [基本使用](page-usage.md)
   * [页面组件](page-components.md)
