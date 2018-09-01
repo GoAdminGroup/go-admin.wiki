@@ -15,24 +15,9 @@ go-admin用go语言编写，具备了高性能、易部署、容易移植等特�
 
 - [GO >= 1.8](https://github.com/Unknwon/the-way-to-go_ZH_CN/blob/master/eBook/directory.md)
 
-## make 命令
-
-- build
-- test
-- clean
-- run
-- restart
-- deps : 安装依赖
-- cross : 跨平台编译
-- pages : 将html文件编译为go文件
-- assets : 将静态文件编译为go文件
-- fmt
-
 ## 技术支持
 
-- [fasthttp](https://github.com/valyala/fasthttp)
 - [adminlte](https://adminlte.io/themes/AdminLTE/index2.html)
-- [hero](https://github.com/shiyanhui/hero)
 
 ## 贡献
 
