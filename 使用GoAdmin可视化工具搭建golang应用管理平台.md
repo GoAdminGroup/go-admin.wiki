@@ -221,7 +221,7 @@ func GetUserTable() (userTable models.GlobalTable) {
 go install github.com/chenhg5/go-admin/admincli
 ```
 
-安装完后，执行以下命令会当前文件生成数据表对应的模型文件。
+安装完后，执行以下命令会当前文件夹生成数据表对应的模型文件。
 
 ```
 admincli generate -h=127.0.0.1 -p=3306 -u=root -P=root -pa=main -o=./
@@ -238,3 +238,7 @@ admincli generate -h=127.0.0.1 -p=3306 -u=root -P=root -pa=main -o=./
 运行起来后，访问对应端口地址，加上设置的前缀，如：http://localhost:9033/admin/login
 
 默认的账号：admin，密码：admin
+
+## PS
+
+有任何疑问，欢迎加qq群756664859交流
