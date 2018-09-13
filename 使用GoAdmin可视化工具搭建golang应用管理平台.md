@@ -53,11 +53,23 @@ func main() {
 
 	adminPlugin := admin.NewAdmin(datamodel.TableFuncConfig)
 
-	if err := eng.AddConfig(cfg).AddPlugins(adminPlugin).AddAdapter(new(adapter.Gin)).Use(r); err != nil {
+	// 自定义插件例子：
+
+	examplePlugin := example.NewExample()
+
+	if err := eng.AddConfig(cfg).AddPlugins(adminPlugin, examplePlugin).AddAdapter(new(adapter.Gin)).Use(r); err != nil {
 		panic(err)
 	}
 
 	r.Static("/uploads", "./uploads")
+
+	// 自定义页面例子:
+
+	r.GET("/" + cfg.PREFIX + "/custom", func(ctx *gin.Context) {
+		adapter.GinContent(ctx, func() types.Panel {
+			return datamodel.GetContent()
+		})
+	})
 
 	r.Run(":9033")
 }
