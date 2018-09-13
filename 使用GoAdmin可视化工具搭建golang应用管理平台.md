@@ -1,4 +1,4 @@
-goAdmin是一个可视化运维工具平台，帮助你的golang应用快速搭建起一个数据管理平台。
+goAdmin是一个可视化运维工具框架，帮助你的golang应用快速搭建起一个数据管理平台。
 
 ![](https://ws1.sinaimg.cn/large/0069RVTdly1fv5jpbug82j31ap0pngrr.jpg)
 
