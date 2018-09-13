@@ -247,12 +247,12 @@ admincli generate -h=127.0.0.1 -p=3306 -u=root -P=root -pa=main -o=./
 
 ```$GOPATH/src/github.com/chenhg5/examples/admin.sql```
 
-## 使用
+## 使用
 
 运行起来后，访问对应端口地址，加上设置的前缀，如：http://localhost:9033/admin/login
 
 默认的账号：admin，密码：admin
 
-## PS
+## PS
 
 有任何疑问，欢迎加qq群 756664859 交流
