@@ -241,4 +241,4 @@ admincli generate -h=127.0.0.1 -p=3306 -u=root -P=root -pa=main -o=./
 
 ## PS
 
-有任何疑问，欢迎加qq群756664859交流
+有任何疑问，欢迎加qq群 756664859 交流
