@@ -11,6 +11,7 @@ go get -u -v github.com/chenhg5/go-admin
 ## 配置运行
 
 goAdmin支持多个golang web框架，可以直接在你的web应用中挂载。下面是一个gin的例子。
+更多例子：https://github.com/chenhg5/go-admin/tree/master/examples
 
 ```go
 package main
