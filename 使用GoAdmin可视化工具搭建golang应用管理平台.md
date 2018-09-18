@@ -54,7 +54,7 @@ func main() {
 		LANGUAGE: "cn",
 	}
 
-	adminPlugin := admin.NewAdmin(datamodel.TableFuncConfig)
+	adminPlugin := admin.NewAdmin(datamodel.Generators)
 
 	// 自定义插件例子：
 
@@ -125,9 +125,9 @@ package datamodel
 import "goAdmin/plugins/admin/models"
 
 // map下标是路由前缀，对应的值是GetTableDataFunc类型，为表单与表格的数据抽象表示
-var TableFuncConfig = map[string]models.GetTableDataFunc{
-	"user": GetUserTable,
-	"posts": GetPostsTable,
+var Generators = map[string]models.TableGenerator{
+	"user":    GetUserTable,
+	"posts":   GetPostsTable,
 	"authors": GetAuthorsTable,
 }
 ```
@@ -142,7 +142,7 @@ import (
 	"goAdmin/plugins/admin/models"
 )
 
-func GetUserTable() (userTable models.GlobalTable) {
+func GetUserTable() (userTable models.Table) {
 
 	userTable.Info.FieldList = []types.FieldStruct{
 		{
