@@ -17,14 +17,14 @@ goAdmin支持多个golang web框架，可以直接在你的web应用中挂载。
 package main
 
 import (
-	"goAdmin/adapter"
-	"goAdmin/engine"
-	"goAdmin/examples/datamodel"
-	"goAdmin/modules/config"
-	"goAdmin/plugins/admin"
-	"goAdmin/plugins/example"
+	_ "github.com/chenhg5/go-admin/adapter/gin"
+	"github.com/chenhg5/go-admin/engine"
+	"github.com/chenhg5/go-admin/examples/datamodel"
+	"github.com/chenhg5/go-admin/modules/config"
+	"github.com/chenhg5/go-admin/plugins/admin"
+	"github.com/chenhg5/go-admin/plugins/example"
 	"github.com/gin-gonic/gin"
-	"goAdmin/plugins/redisclient"
+	"github.com/chenhg5/go-admin/plugins/redisclient"
 )
 
 func main() {
@@ -60,7 +60,7 @@ func main() {
 
 	examplePlugin := example.NewExample()
 
-	if err := eng.AddConfig(cfg).AddPlugins(adminPlugin, examplePlugin).AddAdapter(new(adapter.Gin)).Use(r); err != nil {
+	if err := eng.AddConfig(cfg).AddPlugins(adminPlugin, examplePlugin).Use(r); err != nil {
 		panic(err)
 	}
 
@@ -69,7 +69,7 @@ func main() {
 	// 自定义页面例子:
 
 	r.GET("/" + cfg.PREFIX + "/custom", func(ctx *gin.Context) {
-		adapter.GinContent(ctx, func() types.Panel {
+		engine.GinContent(ctx, func() types.Panel {
 			return datamodel.GetContent()
 		})
 	})
@@ -124,7 +124,7 @@ package datamodel
 
 import "goAdmin/plugins/admin/models"
 
-// map下标是路由前缀，对应的值是GetTableDataFunc类型，为表单与表格的数据抽象表示
+// map下标是路由前缀，对应的值是TableGenerator类型，为表单与表格的数据抽象表示
 var Generators = map[string]models.TableGenerator{
 	"user":    GetUserTable,
 	"posts":   GetPostsTable,
