@@ -2,7 +2,7 @@ goAdmin是一个可视化运维工具框架，帮助你的golang应用快速搭�
 
 ![](https://ws1.sinaimg.cn/large/0069RVTdly1fv5jpbug82j31ap0pngrr.jpg)
 
-官网：http://go-admin.cn
+官网：http://www.go-admin.cn
 文档：http://doc.go-admin.cn
 
 ## 下载
