@@ -2,10 +2,15 @@ goAdmin是一个可视化运维工具框架，帮助你的golang应用快速搭�
 
 ![](https://ws1.sinaimg.cn/large/0069RVTdly1fv5jpbug82j31ap0pngrr.jpg)
 
+官网：http://go-admin.cn
+文档：http://doc.go-admin.cn
+
 ## 下载
 
+强烈建议开启```GO111MODULE=on```
+
 ```
-go get -u -v github.com/chenhg5/go-admin
+go get github.com/chenhg5/go-admin@latest
 ```
 
 ## 配置运行
@@ -17,14 +22,13 @@ goAdmin支持多个golang web框架，可以直接在你的web应用中挂载。
 package main
 
 import (
+	"github.com/gin-gonic/gin"
 	_ "github.com/chenhg5/go-admin/adapter/gin"
 	"github.com/chenhg5/go-admin/engine"
-	"github.com/chenhg5/go-admin/examples/datamodel"
-	"github.com/chenhg5/go-admin/modules/config"
 	"github.com/chenhg5/go-admin/plugins/admin"
-	"github.com/chenhg5/go-admin/plugins/example"
-	"github.com/gin-gonic/gin"
-	"github.com/chenhg5/go-admin/plugins/redisclient"
+	"github.com/chenhg5/go-admin/modules/config"
+	"github.com/chenhg5/go-admin/examples/datamodel"
+	"github.com/chenhg5/go-admin/modules/language"
 )
 
 func main() {
@@ -32,205 +36,55 @@ func main() {
 
 	eng := engine.Default()
 
+	// global config
 	cfg := config.Config{
-		DATABASE: []config.Database{
-			{
-				HOST:         "127.0.0.1",
-				PORT:         "3306",
-				USER:         "root",
-				PWD:          "root",
-				NAME:         "godmin",
-				MAX_IDLE_CON: 50,
-				MAX_OPEN_CON: 150,
-				DRIVER:       "mysql",
-			},
-		},
-		DOMAIN: "localhost",
+		DATABASE: config.DatabaseList{
+		    "default": {
+			HOST:         "127.0.0.1",
+			PORT:         "3306",
+			USER:         "root",
+			PWD:          "root",
+			NAME:         "godmin",
+			MAX_IDLE_CON: 50,
+			MAX_OPEN_CON: 150,
+			DRIVER:       "mysql",
+		    },
+        	},
+		DOMAIN: "localhost", // 是cookie相关的，访问网站的域名
 		PREFIX: "admin",
+		// STORE 必须设置且保证有写权限，否则增加不了新的管理员用户
 		STORE: config.Store{
-			PATH:   "./uploads",
-			PREFIX: "uploads",
+		    PATH:   "./uploads",
+		    PREFIX: "uploads",
 		},
-		LANGUAGE: "cn",
+		LANGUAGE: language.CN, 
+		// 开发模式
+                DEBUG: true,
+                // 日志文件位置，需为绝对路径
+                INFOLOG: "/var/logs/info.log",
+                ACCESSLOG: "/var/logs/access.log",
+                ERRORLOG: "/var/logs/error.log",
 	}
 
+    	// Generators： 详见 https://github.com/chenhg5/go-admin/blob/master/examples/datamodel/tables.go
 	adminPlugin := admin.NewAdmin(datamodel.Generators)
+	
+	// 增加 generator, 第一个参数是对应的访问路由前缀
+	// 例子:
+	//
+	// "user" => http://localhost:9033/admin/info/user
+	//
+	adminPlugin.AddGenerator("user", datamodel.GetUserTable)
 
-	// 自定义插件例子：
+	_ = eng.AddConfig(cfg).AddPlugins(adminPlugin).Use(r)
 
-	examplePlugin := example.NewExample()
-
-	if err := eng.AddConfig(cfg).AddPlugins(adminPlugin, examplePlugin).Use(r); err != nil {
-		panic(err)
-	}
-
-	r.Static("/uploads", "./uploads")
-
-	// 自定义页面例子:
-
-	r.GET("/" + cfg.PREFIX + "/custom", func(ctx *gin.Context) {
-		engine.GinContent(ctx, func() types.Panel {
-			return datamodel.GetContent()
-		})
-	})
-
-	r.Run(":9033")
+	_ = r.Run(":9033")
 }
 ```
 
-为使goAdmin能正常运行起来，需要加载全局配置与插件的数据模型配置。
+## 生成数据模型文件
 
-### 全局配置
-
-全局配置类型为："goAdmin/modules/config".Config，结构字段说明如下：
-
-```go
-type Config struct {
-	// 数据库配置，支持多个数据库，第一个为默认数据库
-	DATABASE []Database
-
-	// 登录域名
-	DOMAIN string
-
-	// 语言
-	LANGUAGE string
-
-	// 管理平台全局前缀
-	PREFIX string
-
-	// 默认模板主题
-	THEME string
-
-	// 文件存储设置
-	STORE Store
-
-	// 网页标题
-	TITLE string
-
-	// 侧边栏Logo
-	LOGO  template.HTML
-
-	// 侧边栏缩小版Logo
-	MINILOGO template.HTML
-}
-```
-
-### 数据模型配置
-
-数据模型配置，为一个map，如下例子：
-
-```go
-package datamodel
-
-import "goAdmin/plugins/admin/models"
-
-// map下标是路由前缀，对应的值是TableGenerator类型，为表单与表格的数据抽象表示
-var Generators = map[string]models.TableGenerator{
-	"user":    GetUserTable,
-	"posts":   GetPostsTable,
-	"authors": GetAuthorsTable,
-}
-```
-
-下标值的是路由前缀，如上面的例子，../info/user 将返回user表的数据信息。```GetUserTable```的定义如下：
-
-```go
-package datamodel
-
-import (
-	"goAdmin/template/types"
-	"goAdmin/plugins/admin/models"
-)
-
-func GetUserTable() (userTable models.Table) {
-
-	userTable.Info.FieldList = []types.FieldStruct{
-		{
-			Head:     "ID",
-			Field:    "id",
-			TypeName: "int",
-			Sortable: true,
-			ExcuFun: func(model types.RowModel) interface{} {
-				return model.Value
-			},
-		},
-		{
-			Head:     "Name",
-			Field:    "name",
-			TypeName: "varchar",
-			Sortable: false,
-			ExcuFun: func(model types.RowModel) interface{} {
-				return model.Value
-			},
-		},
-		{
-			Head:     "Gender",
-			Field:    "gender",
-			TypeName: "tinyint",
-			Sortable: false,
-			ExcuFun: func(model types.RowModel) interface{} {
-				if model.Value == "1" {
-					return "man"
-				}
-				if model.Value == "2" {
-					return "women"
-				}
-				return "unknown"
-			},
-		},
-	}
-
-	userTable.Info.Table = "users"
-	userTable.Info.Title = "Users"
-	userTable.Info.Description = "Users"
-
-	userTable.Form.FormList = []types.FormStruct{
-		{
-			Head:     "ID",
-			Field:    "id",
-			TypeName: "int",
-			Default:  "",
-			Editable: false,
-			FormType: "default",
-			ExcuFun: func(model types.RowModel) interface{} {
-				return model.Value
-			},
-		}, {
-			Head:     "Ip",
-			Field:    "ip",
-			TypeName: "varchar",
-			Default:  "",
-			Editable: true,
-			FormType: "text",
-			ExcuFun: func(model types.RowModel) interface{} {
-				return model.Value
-			},
-		}, {
-			Head:     "Name",
-			Field:    "name",
-			TypeName: "varchar",
-			Default:  "",
-			Editable: true,
-			FormType: "text",
-			ExcuFun: func(model types.RowModel) interface{} {
-				return model.Value
-			},
-		},
-	}
-
-	userTable.Form.Table = "users"
-	userTable.Form.Title = "Users"
-	userTable.Form.Description = "Users"
-
-	userTable.ConnectionDriver = "mysql"
-
-	return
-}
-```
-
-```userTable```对象包括，```Info```和```Form```，其中```Info```代表的是显示的表格信息，而```Form```代表的是编辑的表单信息。如果对每一个表去编写一个```GetTableDataFunc```函数会有点繁琐，于是框架提供了一个命令行工具来帮助生成。
-
-执行以下文件会在```$GOPATH/bin```下安装命令行工具```admincli```
+执行以下命令会在```$GOPATH/bin```下安装命令行工具```admincli```
 
 ```
 go install github.com/chenhg5/go-admin/admincli
@@ -239,7 +93,7 @@ go install github.com/chenhg5/go-admin/admincli
 安装完后，执行以下命令会当前文件夹生成数据表对应的模型文件。
 
 ```
-admincli generate -h=127.0.0.1 -p=3306 -u=root -P=root -pa=main -o=./
+admincli generate
 ```
 
 ### 导入数据库
